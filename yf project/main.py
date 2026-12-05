@@ -23,13 +23,27 @@ def main():
         # Call and print all the ratios
         print(f'\n{company.upper()}: {name}')
         print(f'Market Cap: {clean_market_cap(ticker)}\n')
-        print(f'Price to sales ratio: {price_to_sales_ratio(ticker):.4f}')
-        print(f'Price to book ratio: {price_to_book_ratio(ticker):.4f}')
-        print(f'Debt to equity ratio: {debt_to_equity_ratio(ticker):.4f}')
-        print(f'Long term debt vs current assets: {long_term_debt_vs_current_assets(ticker)}')
-        print(f'Current assets to liabilities ratio: {current_ratio(ticker)}')
-        print(f'5 year EPS Growth Rate: {eps_growth_5yr(ticker):.2f}%')
-        print(f'Profit margins: {net_profit_margin(ticker):.2f}%\n')
+        
+        price_to_sales, meets = price_to_sales_ratio(ticker)
+        print(f'({meets}) Price to sales ratio: {price_to_sales:.4f}')
+
+        price_to_book, meets = price_to_book_ratio(ticker)
+        print(f'({meets}) Price to book ratio: {price_to_book:.4f}')
+
+        debt_to_equity, meets = debt_to_equity_ratio(ticker)
+        print(f'({meets}) Debt to equity ratio: {debt_to_equity:.4f}')
+
+        debt_vs_assets, meets = long_term_debt_vs_current_assets(ticker)
+        print(f'({meets}) Long term debt vs current assets: {debt_vs_assets:.4f}')
+
+        assets_to_liabilities, meets = current_ratio(ticker)
+        print(f'({meets}) Current assets to liabilities ratio: {assets_to_liabilities:.4f}')
+
+        eps_growth, meets = eps_growth_5yr(ticker)
+        print(f'({meets}) 5 year EPS Growth Rate: {eps_growth:.2f}%')
+
+        profit_margins, meets = net_profit_margin(ticker)
+        print(f'({meets}) Profit margins: {profit_margins:.2f}%\n')
 
         # Display the graph based on user input
         while True:
