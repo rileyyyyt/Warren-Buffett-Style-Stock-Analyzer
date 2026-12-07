@@ -10,69 +10,13 @@ def clean_market_cap(ticker):
         if market_cap >= size:
             return f"{market_cap / size:.2f}{unit}"
 
-# Non Diluted Market Cap is standard, all outstanding shares * share price
-def price_to_sales_ratio(ticker):
+# Display Gross Margins as a percentage
+def gross_margins(ticker):
     meets = False
-    market_cap = ticker.info['nonDilutedMarketCap']
-    revenue = ticker.info['totalRevenue']
-    price_to_sales = market_cap / revenue
-    if price_to_sales < 2:
+    gross_margin = ticker.info['grossMargins'] * 100
+    if gross_margin > 10:
         meets = True
-    return price_to_sales, meets
-
-# Price to total assets
-def price_to_book_ratio(ticker):
-    meets = False
-    price_to_book = ticker.info['priceToBook']
-    if price_to_book < 1.5:
-        meets = True
-    return price_to_book, meets
-
-# Using total debt including lease obligations, not just long-term debt
-# Stockholders Equity is Total Assets - Total Liabilities
-# Calculates how much debt can be paid through stocks
-def debt_to_equity_ratio(ticker):
-    meets = False
-    current_date = ticker.balancesheet.columns[0]
-    debt = ticker.balancesheet[current_date]['Total Debt']
-    equity = ticker.balancesheet[current_date]['Stockholders Equity']
-    debt_to_equity = debt / equity
-    if debt_to_equity < 0.5:
-        meets = True
-    return debt_to_equity, meets
-
-# Current Assets are short-term assets
-def long_term_debt_vs_current_assets(ticker):
-    meets = False
-    current_date = ticker.balancesheet.columns[0]
-    current_balance_sheet_column = ticker.balancesheet[current_date]
-    # Banks do not report current assets normally, only total assets
-    long_term_debt = ticker.balancesheet[current_date]['Long Term Debt']
-    current_assets = current_balance_sheet_column.get('Current Assets', nan)
-    # Error check
-    if isnan(current_assets) or current_assets == 0:
-        return 'Company has no current assets or is a bank.'
-    debt_vs_assets = long_term_debt / current_assets
-    if debt_vs_assets < 1:
-        meets = True
-    return debt_vs_assets, meets
-
-def current_ratio(ticker):
-    meets = False
-    current_date = ticker.balancesheet.columns[0]
-    current_balance_sheet_column = ticker.balancesheet[current_date]
-    # Banks do not report current assets or liabilities normally, only total assets and liabilities
-    current_assets = current_balance_sheet_column.get('Current Assets', nan)
-    current_liabilities = current_balance_sheet_column.get('Current Liabilities', nan)
-    # Error check
-    if isnan(current_assets) or current_assets == 0:
-        return 'Company has no current assets or is a bank'
-    if isnan(current_liabilities) or current_liabilities == 0:
-        return 'Company has no current liabilities or is a bank'
-    assets_to_liabilities = current_assets / current_liabilities
-    if assets_to_liabilities > 1.5:
-        meets = True
-    return assets_to_liabilities, meets
+    return gross_margin, meets
 
 # Yahoo Finance only displays 4 years worth of financial data, the rest is behind paywall
 # There are 5 total columns of data (5 years), but one column doesn't have data
@@ -91,7 +35,7 @@ def eps_growth_5yr(ticker):
     if isnan(furthest_eps):
         furthest_date = ticker.financials.columns[-2]
         furthest_eps = ticker.financials[furthest_date]['Basic EPS']
-    eps_growth = (current_eps - furthest_eps) / abs(furthest_eps) * 100
+    eps_growth = ((current_eps - furthest_eps) / abs(furthest_eps)) * 100
     if eps_growth > 10:
         meets = True
     return eps_growth, meets
@@ -99,7 +43,71 @@ def eps_growth_5yr(ticker):
 # Display Profit Margins as a percentage
 def net_profit_margin(ticker):
     meets = False
-    profit_margins = ticker.info['profitMargins'] * 100
-    if profit_margins > 10:
+    current_date = ticker.financials.columns[0]
+    net_income = ticker.financials[current_date]['Net Income']
+    total_revenue = ticker.info['totalRevenue']
+    net_margin = (net_income / total_revenue) * 100
+    if net_margin > 20:
         meets = True
-    return profit_margins, meets
+    return net_margin, meets
+
+# Using total debt including lease obligations, not just long-term debt
+# Stockholders Equity is Total Assets - Total Liabilities
+# Calculates how much debt can be paid through stocks
+def debt_to_equity_ratio(ticker):
+    meets = False
+    current_date = ticker.balancesheet.columns[0]
+    debt = ticker.balancesheet[current_date]['Total Debt']
+    equity = ticker.balancesheet[current_date]['Stockholders Equity']
+    debt_to_equity = debt / equity
+    if debt_to_equity < 0.5:
+        meets = True
+    return debt_to_equity, meets
+
+# Percentage of operating income that is interest payouts
+def interest_payouts_percentage(ticker):
+    meets = False
+    current_date = ticker.financials.columns[0]
+    interest_expense = ticker.financials[current_date]['Interest Expense']
+    operating_income = ticker.financials[current_date]['Operating Income']
+    interest_payouts = (interest_expense / operating_income) * 100
+    if interest_payouts < 15:
+        meets = True
+    return interest_payouts, meets
+
+# Current Assets are short-term assets
+def long_term_debt_vs_current_assets(ticker):
+    meets = False
+    current_date = ticker.balancesheet.columns[0]
+    current_balance_sheet_column = ticker.balancesheet[current_date]
+    # Banks do not report current assets normally, only total assets
+    long_term_debt = ticker.balancesheet[current_date]['Long Term Debt']
+    current_assets = current_balance_sheet_column.get('Current Assets', nan)
+    # Error check
+    if isnan(current_assets) or current_assets == 0:
+        return 'Company has no current assets or is a bank.'
+    debt_vs_assets = long_term_debt / current_assets
+    if debt_vs_assets < 1:
+        meets = True
+    return debt_vs_assets, meets
+
+def capex_percentage(ticker):
+    meets = False
+    current_date = ticker.cashflow.columns[0]
+    capex = ticker.cashflow[current_date]['Capital Expenditure']
+    net_income = ticker.financials[current_date]['Net Income']
+    capex_percent = (capex / net_income) * 100
+    if capex_percent < 50:
+        meets = True
+    return capex_percent, meets
+
+# Sales, marketing, head office, management salaries, etc.
+def sga_vs_gross_profit(ticker):
+    meets = False
+    current_date = ticker.incomestmt.columns[0]
+    sga = ticker.incomestmt[current_date]['Selling General And Administration']
+    gross_profit = ticker.incomestmt[current_date]['Gross Profit']
+    sga_percentage = (sga / gross_profit) * 100
+    if sga_percentage < 30:
+        meets = True
+    return sga_percentage, meets
