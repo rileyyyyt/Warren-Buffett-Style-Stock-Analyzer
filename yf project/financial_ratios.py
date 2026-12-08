@@ -38,7 +38,7 @@ def eps_growth_5yr(ticker):
     eps_growth = ((current_eps - furthest_eps) / abs(furthest_eps)) * 100
     if eps_growth > 10:
         meets = True
-    return eps_growth, meets
+    return eps_growth/4, meets
 
 # Display Profit Margins as a percentage
 def net_profit_margin(ticker):
