@@ -29,7 +29,7 @@ def main():
         print(f'({meets}) Gross margins: {gross_margin:.2f}%')
 
         eps_growth, meets = eps_growth_5yr(ticker)
-        print(f'({meets}) Average growth rate: {eps_growth:.2f}%')
+        print(f'({meets}) Average EPS growth rate: {eps_growth}')
 
         net_margin, meets = net_profit_margin(ticker)
         print(f'({meets}) Net profit margin: {net_margin:.2f}%')
@@ -39,17 +39,17 @@ def main():
         print(f'({meets}) Debt to equity ratio: {debt_to_equity:.4f}')
 
         interest_payouts, meets = interest_payouts_percentage(ticker)
-        print(f'({meets}) Interest payout as percentage of Operating Income: {interest_payouts:.2f}%')
+        print(f'({meets}) Interest payout as percentage of Operating Income: {interest_payouts}')
 
         debt_vs_assets, meets = long_term_debt_vs_current_assets(ticker)
-        print(f'({meets}) Long term debt vs current assets: {debt_vs_assets:.4f}')
+        print(f'({meets}) Long term debt vs current assets: {debt_vs_assets}')
 
         print('\nAnalyzing spending')
         capex_percent, meets = capex_percentage(ticker)
-        print(f'({meets}) Capital Expenditure as percentage of Net Income: {capex_percent:.2f}%')
+        print(f'({meets}) Capital Expenditure as percentage of Net Income: {capex_percent}')
 
         sga_percentage, meets = sga_vs_gross_profit(ticker)
-        print(f'({meets}) Selling, General, and Administration as percentage of Gross Profit: {sga_percentage:.2f}%\n')
+        print(f'({meets}) Selling, General, and Administration as percentage of Gross Profit: {sga_percentage}\n')
 
         # Display the graph based on user input
         while True:
